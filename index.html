@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabh Voyage — Voyages entre Filles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,300;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ocean:   #0077B6;
+      --sky:     #90E0EF;
+      --deep:    #023E8A;
+      --foam:    #CAF0F8;
+      --sand:    #FFF8F0;
+      --coral:   #FF6B6B;
+      --gold:    #F4C542;
+      --dark:    #05192D;
+      --white:   #FFFFFF;
+      --text:    #1a2e3b;
+      --muted:   #6b8fa3;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--text); overflow-x: hidden; cursor: none; }
+
+```
+/* CURSOR */
+.cursor { width: 14px; height: 14px; background: var(--ocean); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .15s, width .2s, height .2s, background .2s; mix-blend-mode: multiply; }
+.cursor.hover { width: 44px; height: 44px; background: var(--sky); }
+
+/* NAV */
+nav { position: fixed; top: 0; width: 100%; z-index: 500; display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; transition: background .3s; }
+nav.scrolled { background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); box-shadow: 0 1px 24px rgba(0,119,182,0.08); }
+.nav-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); text-decoration: none; transition: color .3s; }
+nav.scrolled .nav-logo { color: var(--ocean); }
+.nav-logo span { color: var(--gold); font-style: italic; }
+nav ul { list-style: none; display: flex; gap: 36px; align-items: center; }
+nav ul li a { font-size: .85rem; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.85); text-decoration: none; transition: color .2s; }
+nav.scrolled ul li a { color: var(--muted); }
+nav ul li a:hover { color: var(--gold); }
+.nav-btn { background: var(--white); color: var(--ocean) !important; padding: 10px 24px; border-radius: 50px; font-weight: 500 !important; box-shadow: 0 4px 16px rgba(0,0,0,0.1); transition: background .2s, transform .2s !important; }
+nav.scrolled .nav-btn { background: var(--ocean); color: var(--white) !important; }
+.nav-btn:hover { transform: translateY(-2px) !important; }
+
+/* HERO */
+#hero { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 80%, rgba(0,119,182,0.7) 0%, transparent 55%), radial-gradient(ellipse at 80% 20%, rgba(2,62,138,0.8) 0%, transparent 50%), linear-gradient(160deg, #023E8A 0%, #0077B6 45%, #00B4D8 100%); }
+.hero-waves { position: absolute; bottom: -2px; left: 0; width: 100%; overflow: hidden; line-height: 0; }
+.hero-waves svg { display: block; width: 100%; height: 120px; }
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.2; animation: drift 8s ease-in-out infinite; }
+.blob-1 { width: 500px; height: 500px; background: var(--sky); top: -100px; right: -100px; }
+.blob-2 { width: 300px; height: 300px; background: var(--gold); bottom: 100px; left: 10%; animation-delay: 3s; }
+.blob-3 { width: 200px; height: 200px; background: var(--foam); top: 40%; left: 40%; animation-delay: 5s; }
+@keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.05)} 66%{transform:translate(-20px,15px) scale(0.95)} }
+
+.hero-content { position: relative; z-index: 2; padding: 0 60px; max-width: 700px; animation: heroIn .9s cubic-bezier(.16,1,.3,1) both; }
+@keyframes heroIn { from{opacity:0;transform:translateY(50px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 50px; font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--foam); margin-bottom: 28px; }
+.hero-pill::before { content: '✦'; color: var(--gold); }
+.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 9vw, 7rem); font-weight: 700; line-height: 1.05; color: var(--white); margin-bottom: 12px; }
+.hero-title em { font-style: italic; display: block; color: var(--sky); }
+.hero-subtitle { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-style: italic; font-weight: 300; color: rgba(202,240,248,0.85); margin-bottom: 20px; }
+.hero-desc { font-size: .95rem; font-weight: 300; line-height: 1.75; color: rgba(255,255,255,0.7); max-width: 420px; margin-bottom: 44px; }
+
+/* SEARCH BAR */
+.hero-search { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-radius: 20px; padding: 8px 8px 8px 24px; display: flex; align-items: center; gap: 12px; box-shadow: 0 20px 60px rgba(2,62,138,0.3); max-width: 580px; }
+.search-field { display: flex; flex-direction: column; flex: 1; }
+.search-field label { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.search-field input, .search-field select { border: none; outline: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 500; color: var(--text); padding: 4px 0; cursor: none; appearance: none; }
+.search-div { width: 1px; height: 36px; background: rgba(0,0,0,0.1); flex-shrink: 0; }
+.search-btn { background: linear-gradient(135deg, var(--ocean), var(--deep)); color: white; border: none; padding: 14px 24px; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: .85rem; font-weight: 500; cursor: none; white-space: nowrap; transition: transform .2s, box-shadow .2s; box-shadow: 0 4px 16px rgba(0,119,182,0.4); }
+.search-btn:hover { transform: translateY(-2px); }
+
+.hero-stats { display: flex; gap: 40px; margin-top: 40px; }
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); }
+.stat-num span { color: var(--gold); }
+.stat-label { font-size: .75rem; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+
+/* SECTIONS */
+section { padding: 100px 60px; }
+.s-label { font-size: .75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--ocean); font-weight: 500; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.s-label::before { content: ''; width: 30px; height: 1px; background: var(--ocean); }
+.s-title { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.1; color: var(--dark); }
+.s-title em { font-style: italic; color: var(--ocean); }
+
+/* DESTINATIONS */
+#destinations { background: var(--white); }
+.dest-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; flex-wrap: wrap; gap: 24px; }
+.dest-header p { max-width: 360px; color: var(--muted); line-height: 1.7; font-size: .95rem; }
+.see-all { font-size: .85rem; font-weight: 500; color: var(--ocean); text-decoration: none; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--ocean); padding-bottom: 2px; white-space: nowrap; transition: gap .2s; }
+.see-all:hover { gap: 12px; }
+
+.dest-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 280px 280px; gap: 16px; }
+.dest-card { position: relative; overflow: hidden; border-radius: 24px; cursor: none; }
+.dest-card:first-child { grid-column: span 2; grid-row: span 2; }
+.card-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 8rem; transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.dest-card:hover .card-bg { transform: scale(1.08); }
+.bg-bali    { background: linear-gradient(160deg, #006994, #48CAE4, #90E0EF); }
+.bg-paris   { background: linear-gradient(160deg, #2d1b69, #5e3ba1, #c084fc); }
+.bg-mykonos { background: linear-gradient(160deg, #0077b6, #00b4d8, #e0f7fa); }
+.bg-dubai   { background: linear-gradient(160deg, #c67c0f, #f4c542, #fff3cd); }
+.bg-marrakech { background: linear-gradient(160deg, #9b2226, #e76f51, #f4a261); }
+.card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,25,45,0.85) 0%, rgba(5,25,45,0.1) 60%, transparent 100%); }
+.card-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 28px; }
+.card-tag { display: inline-block; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 50px; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--foam); margin-bottom: 10px; }
+.card-city { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: white; margin-bottom: 4px; }
+.dest-card:first-child .card-city { font-size: 2.8rem; }
+.card-country { font-size: .85rem; color: rgba(255,255,255,0.6); margin-bottom: 16px; }
+.card-price-row { display: flex; justify-content: space-between; align-items: center; }
+.card-from { font-size: .75rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+.card-price { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+.card-book { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 8px 18px; border-radius: 50px; font-size: .8rem; font-weight: 500; text-decoration: none; transition: background .2s, transform .2s; white-space: nowrap; }
+.card-book:hover { background: white; color: var(--ocean); transform: translateY(-2px); }
+
+/* FEATURES */
+#features { background: linear-gradient(135deg, var(--deep) 0%, var(--ocean) 100%); padding: 60px; }
+.features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.feature-item { padding: 36px 32px; border-right: 1px solid rgba(255,255,255,0.1); transition: background .3s; }
+.feature-item:last-child { border-right: none; }
+.feature-item:hover { background: rgba(255,255,255,0.05); }
+.feat-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+.feat-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 8px; }
+.feat-desc { font-size: .85rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+/* TESTIMONIALS */
+#testimonials { background: var(--sand); }
+.testi-header { text-align: center; margin-bottom: 60px; }
+.testi-header .s-label { justify-content: center; }
+.testi-header .s-label::before { display: none; }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.testi-card { background: var(--white); border-radius: 24px; padding: 36px; position: relative; overflow: hidden; transition: transform .3s, box-shadow .3s; }
+.testi-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,119,182,0.12); }
+.testi-card::before { content: '"'; position: absolute; top: -10px; right: 24px; font-family: 'Playfair Display', serif; font-size: 8rem; color: var(--foam); line-height: 1; pointer-events: none; }
+.testi-stars { color: var(--gold); font-size: 1rem; margin-bottom: 20px; letter-spacing: 2px; }
+.testi-text { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; line-height: 1.75; color: var(--text); margin-bottom: 28px; }
+.testi-author { display: flex; align-items: center; gap: 14px; }
+.author-avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+.av-1 { background: linear-gradient(135deg, #90E0EF, #0077B6); }
+.av-2 { background: linear-gradient(135deg, #f4c542, #e07b0d); }
+.av-3 { background: linear-gradient(135deg, #f9a8d4, #ec4899); }
+.author-name { font-weight: 500; font-size: .9rem; color: var(--dark); }
+.author-dest { font-size: .8rem; color: var(--muted); }
+
+/* RESERVATION */
+#reservation { background: var(--white); position: relative; overflow: hidden; }
+#reservation::before { content: ''; position: absolute; top: -200px; right: -200px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(144,224,239,0.2), transparent 70%); border-radius: 50%; }
+.resa-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start; position: relative; z-index: 1; }
+.resa-left .s-title { margin-bottom: 20px; }
+.resa-left p { color: var(--muted); line-height: 1.8; margin-bottom: 40px; font-size: .95rem; }
+.resa-perks { display: flex; flex-direction: column; gap: 16px; }
+.perk { display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 16px; background: var(--foam); transition: transform .2s; }
+.perk:hover { transform: translateX(6px); }
+.perk-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.perk-title { font-weight: 500; font-size: .9rem; color: var(--dark); margin-bottom: 2px; }
+.perk-desc { font-size: .8rem; color: var(--muted); }
+
+.resa-form { background: var(--sand); border-radius: 28px; padding: 40px; box-shadow: 0 8px 40px rgba(0,119,182,0.08); }
+.form-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 28px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.f-field { display: flex; flex-direction: column; gap: 6px; }
+.f-field.full { grid-column: span 2; }
+.f-field label { font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+.f-field input, .f-field select, .f-field textarea { background: var(--white); border: 1.5px solid rgba(0,119,182,0.12); border-radius: 12px; padding: 13px 16px; font-family: 'DM Sans', sans-serif; font-size: .9rem; color: var(--text); outline: none; transition: border-color .2s, box-shadow .2s; appearance: none; cursor: none; }
+.f-field input:focus, .f-field select:focus, .f-field textarea:focus { border-color: var(--ocean); box-shadow: 0 0 0 4px rgba(0,119,182,0.08); }
+.f-field textarea { resize: vertical; min-height: 90px; }
+.budget-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.budget-pill { padding: 8px 16px; border-radius: 50px; border: 1.5px solid rgba(0,119,182,0.2); font-size: .8rem; font-weight: 500; color: var(--muted); cursor: none; transition: all .2s; background: var(--white); }
+.budget-pill.active, .budget-pill:hover { background: var(--ocean); color: white; border-color: var(--ocean); }
+.form-submit { width: 100%; margin-top: 8px; background: linear-gradient(135deg, var(--ocean), var(--deep)); color: white; border: none; padding: 16px; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500; cursor: none; transition: transform .2s, box-shadow .2s; box-shadow: 0 6px 24px rgba(0,119,182,0.3); }
+.form-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,119,182,0.4); }
+.form-note { text-align: center; font-size: .75rem; color: var(--muted); margin-top: 12px; }
+.form-success { display: none; text-align: center; padding: 48px 24px; }
+.success-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+.success-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--ocean); margin-bottom: 8px; }
+.success-msg { color: var(--muted); font-size: .9rem; }
+
+/* FOOTER */
+footer { background: var(--dark); padding: 60px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; }
+.footer-brand .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); margin-bottom: 12px; }
+.footer-brand .logo span { color: var(--gold); font-style: italic; }
+.footer-brand p { font-size: .85rem; color: rgba(255,255,255,0.4); line-height: 1.7; }
+.footer-socials { display: flex; gap: 12px; margin-top: 20px; }
+.social-btn { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 1rem; text-decoration: none; transition: background .2s; }
+.social-btn:hover { background: var(--ocean); }
+.footer-col h4 { font-family: 'Playfair Display', serif; font-size: .95rem; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul li a { font-size: .85rem; color: rgba(255,255,255,0.4); text-decoration: none; transition: color .2s; }
+.footer-col ul li a:hover { color: var(--sky); }
+.footer-bottom { background: var(--dark); border-top: 1px solid rgba(255,255,255,0.06); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: rgba(255,255,255,0.25); }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* MOBILE */
+@media(max-width: 900px) {
+  nav { padding: 16px 20px; }
+  nav ul { display: none; }
+  section { padding: 70px 20px; }
+  .hero-content { padding: 120px 20px 100px; }
+  .hero-search { flex-direction: column; padding: 16px; }
+  .search-div { width: 100%; height: 1px; }
+  .hero-stats { gap: 24px; }
+  .dest-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .dest-card:first-child { grid-column: span 2; height: 280px; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .feature-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .testi-grid { grid-template-columns: 1fr; }
+  .resa-layout { grid-template-columns: 1fr; gap: 40px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .f-field.full { grid-column: span 1; }
+  footer { grid-template-columns: 1fr 1fr; padding: 40px 20px; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; padding: 20px; }
+  #features { padding: 40px 20px; }
+}
+```
+
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <!-- NAV -->
+
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Sabh<span>Voyage</span></a>
+    <ul>
+      <li><a href="#destinations">Destinations</a></li>
+      <li><a href="#testimonials">Avis</a></li>
+      <li><a href="#reservation" class="nav-btn">Réserver ✈️</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="hero-content">
+      <div class="hero-pill">Voyages entre filles · 100% sur mesure</div>
+      <h1 class="hero-title">L'aventure <em>vous attend.</em></h1>
+      <p class="hero-subtitle">Des escapades inoubliables, rien que pour vous.</p>
+      <p class="hero-desc">Sabh Voyage crée des expériences pensées pour les femmes qui veulent explorer le monde avec style, sécurité et liberté totale.</p>
+      <div class="hero-search">
+        <div class="search-field">
+          <label>Destination</label>
+          <select>
+            <option>Où voulez-vous aller ?</option>
+            <option>🏝️ Bali, Indonésie</option>
+            <option>🗼 Paris, France</option>
+            <option>🏛️ Mykonos, Grèce</option>
+            <option>🌆 Dubaï, EAU</option>
+            <option>🌺 Marrakech, Maroc</option>
+          </select>
+        </div>
+        <div class="search-div"></div>
+        <div class="search-field">
+          <label>Départ</label>
+          <input type="date" id="heroDate" />
+        </div>
+        <div class="search-div"></div>
+        <div class="search-field">
+          <label>Voyageuses</label>
+          <select>
+            <option>2 filles</option><option>3 filles</option>
+            <option>4 filles</option><option>5+ filles</option>
+          </select>
+        </div>
+        <button class="search-btn" onclick="document.getElementById('reservation').scrollIntoView({behavior:'smooth'})">Rechercher ✦</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">12K<span>+</span></div><div class="stat-label">Voyageuses</div></div>
+        <div class="stat"><div class="stat-num">48<span>+</span></div><div class="stat-label">Destinations</div></div>
+        <div class="stat"><div class="stat-num">4.9<span>★</span></div><div class="stat-label">Note moyenne</div></div>
+      </div>
+    </div>
+    <div class="hero-waves">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C360,120 1080,0 1440,60 L1440,120 L0,120 Z" fill="#FFF8F0"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- DESTINATIONS -->
+
+  <section id="destinations">
+    <div class="dest-header">
+      <div>
+        <div class="s-label reveal">Nos coups de cœur</div>
+        <h2 class="s-title reveal">Destinations <em>populaires</em></h2>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+        <p class="reveal">Des destinations soigneusement sélectionnées pour des expériences sûres, belles et mémorables.</p>
+        <a href="#reservation" class="see-all reveal">Voir toutes les destinations →</a>
+      </div>
+    </div>
+    <div class="dest-grid">
+      <div class="dest-card reveal">
+        <div class="card-bg bg-bali"><span>🌴</span></div>
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <span class="card-tag">⭐ Coup de cœur</span>
+          <div class="card-city">Bali</div>
+          <div class="card-country">Indonésie · 10 jours</div>
+          <div class="card-price-row">
+            <div><div class="card-from">À partir de</div><div class="card-price">1 290€</div></div>
+            <a href="#reservation" class="card-book">Réserver</a>
+          </div>
+        </div>
+      </div>
+      <div class="dest-card reveal">
+        <div class="card-bg bg-paris"><span>🗼</span></div>
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <span class="card-tag">🇫🇷 Week-end</span>
+          <div class="card-city">Paris</div>
+          <div class="card-country">France · 4 jours</div>
+          <div class="card-price-row">
+            <div><div class="card-from">À partir de</div><div class="card-price">390€</div></div>
+            <a href="#reservation" class="card-book">Réserver</a>
+          </div>
+        </div>
+      </div>
+      <div class="dest-card reveal">
+        <div class="card-bg bg-mykonos"><span>🏛️</span></div>
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <span class="card-tag">☀️ Été</span>
+          <div class="card-city">Mykonos</div>
+          <div class="card-country">Grèce · 7 jours</div>
+          <div class="card-price-row">
+            <div><div class="card-from">À partir de</div><div class="card-price">890€</div></div>
+            <a href="#reservation" class="card-book">Réserver</a>
+          </div>
+        </div>
+      </div>
+      <div class="dest-card reveal">
+        <div class="card-bg bg-dubai"><span>🌆</span></div>
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <span class="card-tag">✨ Luxe</span>
+          <div class="card-city">Dubaï</div>
+          <div class="card-country">Émirats · 6 jours</div>
+          <div class="card-price-row">
+            <div><div class="card-from">À partir de</div><div class="card-price">1 090€</div></div>
+            <a href="#reservation" class="card-book">Réserver</a>
+          </div>
+        </div>
+      </div>
+      <div class="dest-card reveal">
+        <div class="card-bg bg-marrakech"><span>🌺</span></div>
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <span class="card-tag">🌿 Dépaysement</span>
+          <div class="card-city">Marrakech</div>
+          <div class="card-country">Maroc · 5 jours</div>
+          <div class="card-price-row">
+            <div><div class="card-from">À partir de</div><div class="card-price">490€</div></div>
+            <a href="#reservation" class="card-book">Réserver</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+
+  <section id="features">
+    <div class="features-grid">
+      <div class="feature-item reveal"><span class="feat-icon">🛡️</span><div class="feat-title">Voyages sécurisés</div><div class="feat-desc">Chaque destination est validée pour garantir sécurité et confort.</div></div>
+      <div class="feature-item reveal"><span class="feat-icon">💎</span><div class="feat-title">Expériences premium</div><div class="feat-desc">Hôtels, activités et restaurants triés sur le volet pour vous.</div></div>
+      <div class="feature-item reveal"><span class="feat-icon">👯‍♀️</span><div class="feat-title">Entre filles only</div><div class="feat-desc">Des groupes de voyageuses partageant les mêmes envies.</div></div>
+      <div class="feature-item reveal"><span class="feat-icon">🎯</span><div class="feat-title">100% sur mesure</div><div class="feat-desc">Chaque voyage adapté à vos envies, votre budget, vos dates.</div></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+
+  <section id="testimonials">
+    <div class="testi-header">
+      <div class="s-label reveal">Ce qu'elles disent</div>
+      <h2 class="s-title reveal">Elles sont <em>revenues</em> transformées ✨</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Bali avec Sabh Voyage c'était la meilleure décision de ma vie. Tout était parfaitement organisé, de l'hôtel aux excursions. On s'est senties libres et en sécurité du début à la fin.</p>
+        <div class="testi-author">
+          <div class="author-avatar av-1">🌸</div>
+          <div><div class="author-name">Sarah M.</div><div class="author-dest">✈️ Bali · 10 jours</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Dubaï en mode luxe avec mes meilleures amies — des souvenirs pour la vie. L'équipe Sabh était réactive, disponible et hyper professionnelle. Je recommande à 100% !</p>
+        <div class="testi-author">
+          <div class="author-avatar av-2">✨</div>
+          <div><div class="author-name">Yasmine K.</div><div class="author-dest">✈️ Dubaï · 6 jours</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Marrakech était magique. Les riads, les souks, les hammams... tout était parfait. C'est rare de trouver une agence qui comprend vraiment ce que les femmes veulent dans un voyage.</p>
+        <div class="testi-author">
+          <div class="author-avatar av-3">🌺</div>
+          <div><div class="author-name">Amina B.</div><div class="author-dest">✈️ Marrakech · 5 jours</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+
+  <section id="reservation">
+    <div class="resa-layout">
+      <div class="resa-left reveal">
+        <div class="s-label">Votre voyage</div>
+        <h2 class="s-title">Réservez votre <em>aventure</em></h2>
+        <p>Remplissez le formulaire et notre équipe vous contacte sous 24h avec une offre personnalisée. Gratuit et sans engagement.</p>
+        <div class="resa-perks">
+          <div class="perk"><span class="perk-icon">⚡</span><div><div class="perk-title">Réponse en 24h</div><div class="perk-desc">Une conseillère dédiée vous rappelle rapidement.</div></div></div>
+          <div class="perk"><span class="perk-icon">💳</span><div><div class="perk-title">Paiement en plusieurs fois</div><div class="perk-desc">Étalez le paiement sans frais supplémentaires.</div></div></div>
+          <div class="perk"><span class="perk-icon">🔄</span><div><div class="perk-title">Annulation flexible</div><div class="perk-desc">Modifiez ou annulez jusqu'à 30 jours avant.</div></div></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <form class="resa-form" id="resaForm" onsubmit="submitForm(event)">
+          <div class="form-title">✈️ Demande de voyage</div>
+          <div class="form-grid">
+            <div class="f-field"><label>Prénom</label><input type="text" placeholder="Ton prénom" required /></div>
+            <div class="f-field"><label>Nom</label><input type="text" placeholder="Ton nom" required /></div>
+            <div class="f-field"><label>Email</label><input type="email" placeholder="ton@email.com" required /></div>
+            <div class="f-field"><label>Téléphone</label><input type="tel" placeholder="06 XX XX XX XX" /></div>
+            <div class="f-field">
+              <label>Destination</label>
+              <select required>
+                <option value="">Choisir</option>
+                <option>🏝️ Bali</option><option>🗼 Paris</option>
+                <option>🏛️ Mykonos</option><option>🌆 Dubaï</option>
+                <option>🌺 Marrakech</option><option>🌍 Autre</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label>Nombre de voyageuses</label>
+              <select required>
+                <option value="">Choisir</option>
+                <option>2 filles</option><option>3 filles</option>
+                <option>4 filles</option><option>5 filles</option><option>6+ filles</option>
+              </select>
+            </div>
+            <div class="f-field"><label>Date de départ</label><input type="date" id="resaDate" required /></div>
+            <div class="f-field">
+              <label>Durée</label>
+              <select>
+                <option>Week-end (2-3j)</option><option>Court séjour (4-6j)</option>
+                <option>1 semaine</option><option>2 semaines</option><option>+ de 2 semaines</option>
+              </select>
+            </div>
+            <div class="f-field full">
+              <label>Budget par personne</label>
+              <div class="budget-pills">
+                <span class="budget-pill" onclick="selectBudget(this)">- de 500€</span>
+                <span class="budget-pill" onclick="selectBudget(this)">500 – 1000€</span>
+                <span class="budget-pill active" onclick="selectBudget(this)">1000 – 2000€</span>
+                <span class="budget-pill" onclick="selectBudget(this)">2000€+</span>
+              </div>
+            </div>
+            <div class="f-field full"><label>Envies & précisions</label><textarea placeholder="Plage, culture, shopping, aventure... dites-nous tout 🌸"></textarea></div>
+          </div>
+          <button type="submit" class="form-submit">Envoyer ma demande ✦</button>
+          <p class="form-note">🔒 Données confidentielles · Aucun engagement</p>
+        </form>
+        <div class="form-success" id="formSuccess">
+          <span class="success-icon">🌊</span>
+          <div class="success-title">Demande envoyée !</div>
+          <p class="success-msg">Notre équipe vous contacte sous 24h pour construire votre voyage de rêve. 💙</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="footer-brand">
+      <div class="logo">Sabh<span>Voyage</span></div>
+      <p>Des voyages pensés pour les femmes qui veulent explorer le monde avec style, liberté et sérénité.</p>
+      <div class="footer-socials">
+        <a class="social-btn" href="#">📸</a>
+        <a class="social-btn" href="#">🐦</a>
+        <a class="social-btn" href="#">💼</a>
+        <a class="social-btn" href="#">▶️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Destinations</h4>
+      <ul><li><a href="#">Bali</a></li><li><a href="#">Paris</a></li><li><a href="#">Mykonos</a></li><li><a href="#">Dubaï</a></li><li><a href="#">Marrakech</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Agence</h4>
+      <ul><li><a href="#">À propos</a></li><li><a href="#">Notre équipe</a></li><li><a href="#">Avis clients</a></li><li><a href="#">Blog voyage</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul><li><a href="#">contact@sabhvoyage.fr</a></li><li><a href="#">06 XX XX XX XX</a></li><li><a href="#">Paris, France</a></li><li><a href="#">FAQ</a></li></ul>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <span>© 2025 Sabh Voyage — Tous droits réservés</span>
+    <span>Fait avec 💙 pour les voyageuses du monde entier</span>
+  </div>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,.dest-card,.testi-card,.budget-pill,select,input').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // NAV SCROLL
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+    // REVEAL
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => { if(e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
+
+    // BUDGET PILLS
+    function selectBudget(el) {
+      document.querySelectorAll('.budget-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // FORM
+    function submitForm(e) {
+      e.preventDefault();
+      document.getElementById('resaForm').style.display = 'none';
+      document.getElementById('formSuccess').style.display = 'block';
+    }
+
+    // MIN DATE
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('input[type="date"]').forEach(d => d.min = today);
+  </script>
+
+</body>
+</html>
